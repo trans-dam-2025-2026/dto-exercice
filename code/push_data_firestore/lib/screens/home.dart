@@ -64,6 +64,7 @@ class _HomeState extends State<Home> {
               onPressed: () async {
                 await authenticate();
                 await addUsers();
+                await addCategoriesAndProducts();
               },
               label: const Row(
                 children: [
@@ -83,6 +84,9 @@ class _HomeState extends State<Home> {
     final db = FirestoreODM(appSchema, firestore: FirebaseFirestore.instance);
 
     final users = await db.users.get();
+    // Retrouver les catégories
+    // Boucler sur les catégories pour récupérer les produits à l'intérieur
+    // Supprimer les produits pour ensuite supprimer la catégorie
     for (final user in users) {
       await db.users(user.id).delete();
       setState(() {
@@ -92,7 +96,7 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> authenticate() async {
-    for (var user in users) {
+    for (final user in users) {
       try {
         await FirebaseAuth.instance.createUserWithEmailAndPassword(
             email: user.email, password: "123456789");
@@ -109,11 +113,16 @@ class _HomeState extends State<Home> {
   Future<void> addUsers() async {
     final db = FirestoreODM(appSchema, firestore: FirebaseFirestore.instance);
 
-    for (var user in users) {
+    for (final user in users) {
       await db.users.insert(user);
       setState(() {
         _description.insert(0, "Ajout de l'utilisateur${user.id}");
       });
+    }
+  }
+
+  Future<void> addCategoriesAndProducts() async {
+    final db = FirestoreODM(appSchema, firestore: FirebaseFirestore.instance);
     }
   }
 }
